@@ -26,7 +26,7 @@ h1{font:700 clamp(21px,2.6vw,30px)/1.2 'Libre Baskerville',Georgia,serif;text-al
 .tag{display:inline-block;color:var(--gold);border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600;margin-bottom:10px}
 .center{text-align:center}
 /* idle */
-.hero{display:block;width:auto;max-width:min(100%,720px);height:auto;max-height:38vh;margin:clamp(14px,2.5vh,24px) auto;border-radius:14px;border:1px solid var(--line)}
+.hero{display:block;width:auto;max-width:min(100%,720px);height:auto;max-height:34vh;margin:clamp(12px,2vh,22px) auto;border-radius:14px;border:1px solid var(--line)}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:760px;margin:0 auto;padding:0;list-style:none}
 .steps li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
 .steps b{display:block;color:var(--gold2);font-weight:700;margin-bottom:2px}
@@ -56,10 +56,23 @@ h1{font:700 clamp(21px,2.6vw,30px)/1.2 'Libre Baskerville',Georgia,serif;text-al
 footer{text-align:center;color:var(--muted);font-size:14px;padding:6px 0 calc(14px + env(safe-area-inset-bottom,0px))}
 footer a{color:var(--gold);text-decoration:none;margin:0 8px;white-space:nowrap}
 footer a:hover{text-decoration:underline}
+/* ideas */
+.idea-btn{display:inline-block;background:transparent;color:var(--gold2);border:1px solid var(--gold);border-radius:99px;padding:7px 16px;font:600 14px Manrope,sans-serif;cursor:pointer;margin:0 8px 6px}
+.idea-btn:hover{background:#232733}
+.sheet{position:fixed;inset:0;background:rgba(8,9,12,.82);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.sheet-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;width:100%;max-width:460px}
+.sheet-box h2{font:700 20px/1.25 'Libre Baskerville',Georgia,serif;margin:0 0 6px}
+.sheet-box p{color:var(--muted);font-size:14px;margin:0 0 12px}
+.sheet-box textarea{width:100%;min-height:130px;resize:vertical;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:15px/1.5 Manrope,sans-serif}
+.sheet-box textarea:focus{outline:2px solid var(--gold2);outline-offset:1px}
+.sheet-row{display:flex;gap:10px;justify-content:flex-end;align-items:center;margin-top:12px;flex-wrap:wrap}
+.sheet-row .count{margin-right:auto;color:var(--muted);font-size:13px}
+.ghost{background:transparent;color:var(--muted);border:0;font:600 15px Manrope,sans-serif;cursor:pointer;padding:10px 12px}
+.sheet .btn{min-width:0;padding:11px 26px;min-height:44px}
 /* zoom */
 .zoom{position:fixed;inset:0;background:rgba(8,9,12,.92);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
 .zoom img{max-width:100%;max-height:100%;border-radius:10px}
-@media(max-width:640px){.steps{grid-template-columns:1fr;gap:6px}.steps li{padding:8px 12px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.steps b{margin:0}.steps span{font-size:14px}.hero{max-height:24vh}.lead{font-size:15px}.pic{max-height:30vh}.name{font-size:14px}.note{display:none}.opt{padding:6px}}
+@media(max-width:640px){.steps{grid-template-columns:1fr;gap:6px}.steps li{padding:8px 12px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.steps b{margin:0}.steps span{font-size:14px}.hero{max-height:21vh}.lead{font-size:15px}.pic{max-height:30vh}.name{font-size:14px}.note{display:none}.opt{padding:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -94,10 +107,23 @@ footer a:hover{text-decoration:underline}
   </main>
 
   <footer>
+    <button class="idea-btn" id="ideaBtn" type="button">Send us an idea (anonymous)</button>
     <a href="https://www.instagram.com/zplayingcardsco">Instagram</a>
     <a href="https://www.facebook.com/zplayingcardsco">Facebook</a>
     <a href="https://www.kickstarter.com/projects/1611332514/watchers-playing-cards-by-z">Notify me on Kickstarter</a>
   </footer>
+</div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <form class="sheet-box" id="ideaForm">
+    <h2 id="sheetTitle">Got an idea for Watchers?</h2>
+    <p>Tell us anything: a design idea, a change you'd like, or what you'd love in the decks. It's anonymous. We don't ask for your name or email.</p>
+    <textarea id="ideaText" maxlength="1000" placeholder="Your idea..." aria-label="Your idea"></textarea>
+    <div class="sheet-row">
+      <span class="count" id="ideaMsg" aria-live="polite"></span>
+      <button class="ghost" type="button" id="ideaCancel">Close</button>
+      <button class="btn" type="submit" id="ideaSend">Send</button>
+    </div>
+  </form>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -127,10 +153,33 @@ const ROUND = {
 const $ = id => document.getElementById(id);
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
+let sb = null; try { sb = supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey); } catch(e) {}
+
+/* anonymous ideas */
+const sheet = $('sheet');
+$('ideaBtn').addEventListener('click', () => { sheet.hidden = false; $('ideaMsg').textContent = ''; $('ideaMsg').className = 'count'; $('ideaText').focus(); });
+$('ideaCancel').addEventListener('click', () => { sheet.hidden = true; });
+sheet.addEventListener('click', e => { if (e.target === sheet) sheet.hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') sheet.hidden = true; });
+$('ideaForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const body = $('ideaText').value.trim();
+  if (body.length < 3) { $('ideaMsg').textContent = 'Write a little more first.'; return; }
+  const last = Number(store.get('wv-idea-at') || 0);
+  if (Date.now() - last < 30000) { $('ideaMsg').textContent = 'Thanks! Give it a few seconds before sending another.'; return; }
+  if (!sb) { $('ideaMsg').textContent = 'That didn\u2019t go through. Please try again.'; return; }
+  $('ideaSend').disabled = true; $('ideaSend').textContent = 'Sending\u2026';
+  const { error } = await sb.from('suggestions').insert({ body });
+  $('ideaSend').disabled = false; $('ideaSend').textContent = 'Send';
+  if (error) { $('ideaMsg').textContent = 'That didn\u2019t go through. Please try again.'; return; }
+  store.set('wv-idea-at', String(Date.now()));
+  $('ideaText').value = '';
+  $('ideaMsg').className = 'count thanks'; $('ideaMsg').textContent = 'Thank you, we got it.';
+});
+
 if (!ROUND) { $('idle').hidden = false; }
 else {
   $('vote').hidden = false;
-  let sb = null; try { sb = supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey); } catch(e) {}
   let voter = store.get('wv-id');
   if (!voter) { voter = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now(); store.set('wv-id', voter); }
   const key = 'wv-voted-' + ROUND.id;
