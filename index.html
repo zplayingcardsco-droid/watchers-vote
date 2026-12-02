@@ -4,193 +4,211 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Watchers Vote</title>
-<meta name="description" content="Vote on the next change to WATCHERS Playing Cards by Z.">
+<meta name="description" content="Help shape WATCHERS Playing Cards by Z. Vote on each change to the decks.">
 <meta property="og:title" content="WATCHERS: you help shape the decks">
-<meta property="og:image" content="three-decks.jpg">
+<meta property="og:description" content="Vote on each change to the decks.">
+<meta property="og:image" content="https://zplayingcardsco-droid.github.io/watchers-vote/three-decks.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE occasion, hushed: a collector's reveal
-   IDEA the round is a spread of cards laid on the Watchers star table
-   PICTURE each option drawn as a real card in the Watchers frame, large, tappable
-   COLOUR night #06070c, gold #d8c08a, bone #ebe4d4, muted #a9a294
-   TYPE Libre Baskerville (title) + Manrope (text)
-   LAYOUT title over the spread; options in 3 columns on laptop, 2 at 720px, 1 on phone */
-:root{--bg:#06070c;--ink:#ebe4d4;--muted:#a9a294;--gold:#d8c08a;--gold2:#f3dfae;--line:rgba(216,192,138,.28);--panel:rgba(14,15,24,.82);color-scheme:dark}
+:root{--bg:#111318;--bg2:#171a21;--card:#1c2029;--line:#2c313c;--ink:#ece6da;--muted:#a7a296;--gold:#cfb27a;--gold2:#e6cf9f;--ok:#9fc79a;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100svh}
-#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
-.wrap{max-width:1180px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px,env(safe-area-inset-right,0px)) 48px max(5vw,16px,env(safe-area-inset-left,0px))}
-header{text-align:center;margin-bottom:clamp(24px,4vw,44px)}
-.brand{font:700 clamp(40px,7vw,76px)/1 'Libre Baskerville',Georgia,serif;letter-spacing:.12em;color:var(--gold);margin:0;text-shadow:0 0 28px rgba(216,192,138,.25)}
-.round{color:var(--muted);margin:14px 0 4px;font-weight:600;letter-spacing:.06em}
-h1{font:700 clamp(24px,3.4vw,36px)/1.15 'Libre Baskerville',Georgia,serif;margin:6px auto 10px;max-width:22em}
-.intro{color:var(--muted);max-width:38em;margin:0 auto}
-.hero{display:block;width:100%;border-radius:14px;border:1px solid var(--line);margin:0 0 clamp(24px,4vw,40px)}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.4vw,28px)}
-.opt{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 14px 16px;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;text-align:left;color:inherit;font:inherit}
-.opt:hover{transform:translateY(-3px);border-color:var(--gold)}
-.opt:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
-.opt[aria-pressed=true]{border-color:var(--gold2);box-shadow:0 0 0 2px var(--gold2),0 0 40px rgba(216,192,138,.25)}
-.opt img{display:block;width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:10px;background:#111}
-.opt .tag{position:absolute;top:22px;left:22px;background:rgba(6,7,12,.85);color:var(--gold);border:1px solid var(--line);border-radius:99px;padding:2px 12px;font-weight:700;font-size:14px}
-.opt h2{font:700 20px/1.2 'Libre Baskerville',Georgia,serif;margin:14px 2px 4px}
-.opt p{margin:0 2px;color:var(--muted);font-size:15px}
-.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);margin:12px 2px 4px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b79957,var(--gold2));transition:width .8s}
-.pct{display:flex;justify-content:space-between;margin:0 2px;font-size:14px;color:var(--muted)}
-.pct b{color:var(--gold2);font-variant-numeric:tabular-nums}
-.res{display:none}.voted .res{display:block}
-.voted .act{position:static;background:none}
-.act{position:sticky;bottom:0;margin-top:28px;padding:16px max(5vw,16px) calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 35%);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center}
-button.vote{font:700 16px Manrope,sans-serif;background:var(--gold);color:#16120a;border:0;border-radius:99px;padding:14px 34px;min-height:48px;cursor:pointer}
-button.vote:disabled{opacity:.4;cursor:default}
-.msg{color:var(--muted);font-size:15px;min-height:1.4em;text-align:center;width:100%}
-.follow{text-align:center;color:var(--muted);margin-top:36px;font-size:15px}
-.follow a{color:var(--gold);margin:0 8px;white-space:nowrap}
-.sample{display:none;text-align:center;font-size:13px;color:var(--muted);margin-top:18px}
-.demo .sample{display:block}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.grid{grid-template-columns:1fr}.opt img{max-width:280px;margin:0 auto}}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(120% 80% at 50% 0%,#1b1e26 0%,var(--bg) 60%);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.app{min-height:100svh;display:flex;flex-direction:column;max-width:1100px;margin:0 auto;padding:clamp(16px,3vh,32px) max(4vw,16px,env(safe-area-inset-right,0px)) 0 max(4vw,16px,env(safe-area-inset-left,0px))}
+header{text-align:center}
+.brand{font:700 clamp(26px,4.2vw,40px)/1 'Libre Baskerville',Georgia,serif;letter-spacing:.14em;color:var(--gold);margin:0}
+.by{color:var(--muted);font-size:14px;margin:6px 0 0}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:clamp(14px,3vh,28px) 0}
+h1{font:700 clamp(21px,2.6vw,30px)/1.2 'Libre Baskerville',Georgia,serif;text-align:center;margin:0 auto 6px;max-width:24em}
+.lead{color:var(--muted);text-align:center;margin:0 auto;max-width:34em}
+.tag{display:inline-block;color:var(--gold);border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600;margin-bottom:10px}
+.center{text-align:center}
+/* idle */
+.hero{display:block;width:auto;max-width:min(100%,720px);height:auto;max-height:38vh;margin:clamp(14px,2.5vh,24px) auto;border-radius:14px;border:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:760px;margin:0 auto;padding:0;list-style:none}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.steps b{display:block;color:var(--gold2);font-weight:700;margin-bottom:2px}
+.steps span{color:var(--muted);font-size:15px}
+.soon{margin:clamp(14px,2.5vh,22px) 0 0;color:var(--ink);text-align:center;font-weight:600}
+/* vote */
+.opts{display:grid;gap:clamp(10px,1.6vw,18px);margin:clamp(14px,2.5vh,24px) auto 0;width:100%;max-width:900px}
+.opt{display:flex;flex-direction:column;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px;color:inherit;font:inherit;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover{border-color:#4a4f5b}
+.opt:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.opt[aria-pressed=true]{border-color:var(--gold);background:#232733}
+.pic{display:flex;align-items:center;justify-content:center;background:var(--bg2);border-radius:10px;aspect-ratio:5/7;width:100%;max-height:38vh;overflow:hidden;padding:6px}
+.pic img{max-width:100%;max-height:100%;object-fit:contain;display:block;border-radius:6px}
+.name{font-weight:700;margin:10px 0 0;font-size:16px}
+.note{color:var(--muted);font-size:14px;margin:2px 0 0}
+.res{display:none;margin-top:8px}
+.done .res{display:block}
+.bar{height:6px;border-radius:99px;background:#2a2f3a;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .7s}
+.pct{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.pct b{color:var(--gold2)}
+.dock{position:sticky;bottom:0;padding:12px 0 calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%);text-align:center}
+.btn{font:700 16px Manrope,sans-serif;background:var(--gold);color:#16130c;border:0;border-radius:99px;padding:13px 40px;min-height:48px;min-width:220px;cursor:pointer}
+.btn:disabled{background:#3a3e48;color:#8b8a86;cursor:default}
+.msg{color:var(--muted);font-size:14px;margin:8px 0 0;min-height:1.3em}
+.thanks{color:var(--ok);font-weight:600}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:6px 0 calc(14px + env(safe-area-inset-bottom,0px))}
+footer a{color:var(--gold);text-decoration:none;margin:0 8px;white-space:nowrap}
+footer a:hover{text-decoration:underline}
+/* zoom */
+.zoom{position:fixed;inset:0;background:rgba(8,9,12,.92);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
+.zoom img{max-width:100%;max-height:100%;border-radius:10px}
+@media(max-width:640px){.steps{grid-template-columns:1fr;gap:6px}.steps li{padding:8px 12px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.steps b{margin:0}.steps span{font-size:14px}.hero{max-height:24vh}.lead{font-size:15px}.pic{max-height:30vh}.name{font-size:14px}.note{display:none}.opt{padding:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<canvas id="sky"></canvas>
-<div class="wrap">
+<div class="app">
   <header>
     <p class="brand">WATCHERS</p>
-    <p class="round" id="roundNo"></p>
-    <h1 id="q"></h1>
-    <p class="intro" id="intro"></p>
+    <p class="by">Playing cards by Ali &amp; Noah, Z Playing Cards Co.</p>
   </header>
-  <img class="hero" id="hero" alt="" hidden>
-  <div class="grid" id="grid" role="group" aria-label="Options"></div>
-  <div class="act">
-    <button class="vote" id="voteBtn" disabled>Choose an option</button>
-    <p class="msg" id="msg" aria-live="polite"></p>
-  </div>
-  <p class="follow">Follow the build:
+
+  <main id="idle" hidden>
+    <h1>Help us shape the Watchers decks</h1>
+    <p class="lead">Three decks are in the making. As we work on them, we'll put the changes to a vote here.</p>
+    <img class="hero" src="three-decks.jpg" alt="Three Watchers decks stacked">
+    <ol class="steps">
+      <li><b>1. We share a change</b><span>Two or three options, side by side.</span></li>
+      <li><b>2. You vote</b><span>Tap your favourite and press Vote. No sign-up.</span></li>
+      <li><b>3. We show the result</b><span>The winner goes into the deck.</span></li>
+    </ol>
+    <p class="soon">No vote is open right now. The first one opens soon.</p>
+  </main>
+
+  <main id="vote" hidden>
+    <div class="center"><span class="tag" id="roundNo"></span></div>
+    <h1 id="q"></h1>
+    <p class="lead" id="intro"></p>
+    <div class="opts" id="opts" role="group" aria-label="Options"></div>
+    <div class="dock">
+      <button class="btn" id="voteBtn" disabled>Tap an option to choose</button>
+      <p class="msg" id="msg" aria-live="polite"></p>
+    </div>
+  </main>
+
+  <footer>
     <a href="https://www.instagram.com/zplayingcardsco">Instagram</a>
     <a href="https://www.facebook.com/zplayingcardsco">Facebook</a>
     <a href="https://www.kickstarter.com/projects/1611332514/watchers-playing-cards-by-z">Notify me on Kickstarter</a>
-  </p>
-  <p class="follow">Ali &amp; Noah, Z Playing Cards Co.</p>
-  <p class="sample">Preview mode: this is a sample round and votes are only saved on this device.</p>
+  </footer>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-/* ===== EDIT EACH ROUND HERE ===== */
+/* ===== EDIT EACH ROUND HERE =====
+   ROUND = null shows the "how it works" page.
+   For a vote: set ROUND to an object like the example below.
+   The id must match a row in the Supabase "rounds" table.
+   When that row has is_open = false, the page shows the final results. */
 const CONFIG = {
   supabaseUrl: "https://pftdgfkqgdsdeomwyegc.supabase.co",
-  supabaseAnonKey: "sb_publishable_2xGRQ9P87CQiDkP8bsbsWQ_cWIBZiAW",  // public key, safe to publish
+  supabaseKey: "sb_publishable_2xGRQ9P87CQiDkP8bsbsWQ_cWIBZiAW"
 };
+const ROUND = null;
+/* Example:
 const ROUND = {
-  id: "test-0",   // must match an open row in the rounds table
-  number: "Test round",
-  question: "Testing the Watchers vote",
-  intro: "This is a test round to check the page works. Tap one, then press Vote.",
-  hero: "three-decks.jpg",
+  id: "round-1", number: "Round 1",
+  question: "Which spade feels most like Watchers?",
+  intro: "Tap a picture to see it bigger.",
   options: [
-    {id:"a", label:"A", title:"Option A", text:"Test option.", img:"three-decks.jpg"},
-    {id:"b", label:"B", title:"Option B", text:"Test option.", img:"three-decks.jpg"},
-    {id:"c", label:"C", title:"Option C", text:"Test option.", img:"three-decks.jpg"}
+    {id:"a", title:"Option A", note:"Short line", img:"r1-a.jpg"},
+    {id:"b", title:"Option B", note:"Short line", img:"r1-b.jpg"}
   ]
 };
-/* ================================= */
+================================== */
 
 const $ = id => document.getElementById(id);
-const demo = !CONFIG.supabaseUrl;
-if (demo) document.body.classList.add('demo');
-let sb = null;
-try { if (!demo) sb = supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey); } catch(e) {}
-const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
-let voter = store.get('wv-id');
-if (!voter) { voter = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)+Date.now()); store.set('wv-id', voter); }
-const votedKey = 'wv-voted-' + ROUND.id;
-let pick = null;
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-$('roundNo').textContent = ROUND.number;
-$('q').textContent = ROUND.question;
-$('intro').textContent = ROUND.intro;
-if (ROUND.hero) { $('hero').src = ROUND.hero; $('hero').alt = ROUND.question; $('hero').hidden = false; }
+if (!ROUND) { $('idle').hidden = false; }
+else {
+  $('vote').hidden = false;
+  let sb = null; try { sb = supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey); } catch(e) {}
+  let voter = store.get('wv-id');
+  if (!voter) { voter = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now(); store.set('wv-id', voter); }
+  const key = 'wv-voted-' + ROUND.id;
+  let pick = null;
 
-const grid = $('grid');
-ROUND.options.forEach(o => {
-  const b = document.createElement('button');
-  b.className = 'opt'; b.type = 'button'; b.dataset.id = o.id; b.setAttribute('aria-pressed','false');
-  const img = document.createElement('img'); img.src = o.img; img.alt = o.title; img.loading = 'lazy';
-  const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = o.label;
-  const h = document.createElement('h2'); h.textContent = o.title;
-  const p = document.createElement('p'); p.textContent = o.text;
-  const res = document.createElement('div'); res.className = 'res';
-  res.innerHTML = '<div class="bar"><i></i></div><div class="pct"><span class="n"></span><b class="p"></b></div>';
-  b.append(img, tag, h, p, res);
-  b.addEventListener('click', () => choose(o.id));
-  grid.append(b);
-});
-if (ROUND.options.length % 3 && ROUND.options.length < 3) grid.style.gridTemplateColumns = `repeat(${ROUND.options.length},minmax(0,1fr))`;
+  $('roundNo').textContent = ROUND.number;
+  $('q').textContent = ROUND.question;
+  $('intro').textContent = ROUND.intro || '';
+  const n = ROUND.options.length;
+  $('opts').style.gridTemplateColumns = `repeat(${Math.min(n, 4)},minmax(0,1fr))`;
 
-function choose(id){
-  if (document.body.classList.contains('voted')) return;
-  pick = id;
-  grid.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
-  const o = ROUND.options.find(x => x.id === id);
-  $('voteBtn').disabled = false; $('voteBtn').textContent = 'Vote for ' + o.label;
-}
+  ROUND.options.forEach(o => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt'; b.dataset.id = o.id; b.setAttribute('aria-pressed', 'false');
+    const pic = document.createElement('div'); pic.className = 'pic';
+    const img = document.createElement('img'); img.src = o.img; img.alt = o.title; pic.append(img);
+    const nm = document.createElement('p'); nm.className = 'name'; nm.textContent = o.title;
+    const nt = document.createElement('p'); nt.className = 'note'; nt.textContent = o.note || '';
+    const res = document.createElement('div'); res.className = 'res';
+    res.innerHTML = '<div class="bar"><i></i></div><div class="pct"><span class="c"></span><b class="p"></b></div>';
+    b.append(pic, nm, nt, res);
+    b.addEventListener('click', () => choose(o.id));
+    img.addEventListener('dblclick', e => { e.stopPropagation(); zoom(o.img, o.title); });
+    pic.addEventListener('contextmenu', e => { e.preventDefault(); zoom(o.img, o.title); });
+    $('opts').append(b);
+  });
 
-async function counts(){
-  if (demo) { const c = {}; ROUND.options.forEach(o => c[o.id] = 0); const m = store.get(votedKey); if (m) c[m] = 1; return c; }
-  const { data, error } = await sb.rpc('vote_counts', { p_round: ROUND.id });
-  if (error) throw error;
-  const c = {}; ROUND.options.forEach(o => c[o.id] = 0); (data||[]).forEach(r => c[r.option_id] = Number(r.votes)); return c;
-}
-async function showResults(mine){
-  document.body.classList.add('voted');
-  $('voteBtn').hidden = true;
-  if (mine) grid.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === mine)));
-  try {
-    const c = await counts(); const total = Object.values(c).reduce((a,b)=>a+b,0) || 1;
-    grid.querySelectorAll('.opt').forEach(b => {
-      const n = c[b.dataset.id] || 0, pc = Math.round(n*100/total);
-      b.querySelector('.bar i').style.width = pc + '%';
-      b.querySelector('.n').textContent = n + (n === 1 ? ' vote' : ' votes');
-      b.querySelector('.p').textContent = pc + '%';
-    });
-    $('msg').textContent = 'Thanks for voting. We’ll show what we changed because of it.';
-  } catch(e) { $('msg').textContent = 'Your vote is in. Results will show here soon.'; }
-}
-$('voteBtn').addEventListener('click', async () => {
-  if (!pick) return;
-  $('voteBtn').disabled = true; $('voteBtn').textContent = 'Sending…';
-  try {
-    if (!demo) {
-      const { error } = await sb.from('votes').insert({ round_id: ROUND.id, option_id: pick, voter_id: voter });
-      if (error && error.code !== '23505') throw error;
-    }
-    store.set(votedKey, pick); showResults(pick);
-  } catch(e) {
-    $('voteBtn').disabled = false; $('voteBtn').textContent = 'Try again';
-    $('msg').textContent = 'That didn’t go through. Check your connection and try again.';
+  function zoom(src, alt){
+    const z = document.createElement('div'); z.className = 'zoom';
+    const i = document.createElement('img'); i.src = src; i.alt = alt; z.append(i);
+    z.addEventListener('click', () => z.remove()); document.body.append(z);
   }
-});
-const prev = store.get(votedKey); if (prev) showResults(prev);
-
-/* starfield + rings, same as the pre-launch art */
-const cv = $('sky'), cx = cv.getContext('2d');
-function sky(){
-  const d = Math.min(devicePixelRatio||1,2), W = innerWidth, H = innerHeight;
-  cv.width = W*d; cv.height = H*d; cx.setTransform(d,0,0,d,0,0);
-  cx.fillStyle = '#06070c'; cx.fillRect(0,0,W,H);
-  let s = 7; const r = () => (s = s*16807 % 2147483647) / 2147483647;
-  for (let i=0;i<Math.round(W*H/2300);i++){ const b = Math.round(60+160*r()*r()); cx.fillStyle = `rgb(${b},${b},${Math.round(b*.95)})`; const z = r()<.25?2:1; cx.fillRect(r()*W, r()*H, z, z); }
-  const R = Math.min(W,H)*.48, X = W/2, Y = Math.min(H*.42, 420);
-  [1,.9,.83,.63,.48].forEach((k,i) => { cx.strokeStyle = `rgba(216,192,138,${i%2?.10:.16})`; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(X,Y,R*k,0,Math.PI*2); cx.stroke(); });
-  const g = cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.7)'); cx.fillStyle = g; cx.fillRect(0,0,W,H);
+  function choose(id){
+    if (document.body.classList.contains('done')) return;
+    if (pick === id) { const o = ROUND.options.find(x => x.id === id); zoom(o.img, o.title); return; }
+    pick = id;
+    document.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+    const o = ROUND.options.find(x => x.id === id);
+    $('voteBtn').disabled = false; $('voteBtn').textContent = 'Vote for ' + o.title;
+    $('msg').textContent = 'Tap it again to see it bigger.';
+  }
+  async function results(mine, closed){
+    document.body.classList.add('done');
+    $('voteBtn').hidden = true;
+    if (mine) document.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === mine)));
+    try {
+      const { data, error } = await sb.rpc('vote_counts', { p_round: ROUND.id });
+      if (error) throw error;
+      const c = {}; ROUND.options.forEach(o => c[o.id] = 0); (data || []).forEach(r => c[r.option_id] = Number(r.votes));
+      const total = Object.values(c).reduce((a, b) => a + b, 0);
+      document.querySelectorAll('.opt').forEach(b => {
+        const k = c[b.dataset.id] || 0, pc = total ? Math.round(k * 100 / total) : 0;
+        b.querySelector('.bar i').style.width = pc + '%';
+        b.querySelector('.c').textContent = k + (k === 1 ? ' vote' : ' votes');
+        b.querySelector('.p').textContent = pc + '%';
+      });
+    } catch(e) {}
+    $('msg').className = 'msg thanks';
+    $('msg').textContent = closed ? 'This vote is closed. Thank you to everyone who took part.' : 'Thanks, your vote is in. We’ll share what we change because of it.';
+  }
+  $('voteBtn').addEventListener('click', async () => {
+    if (!pick || !sb) return;
+    $('voteBtn').disabled = true; $('voteBtn').textContent = 'Sending…';
+    const { error } = await sb.from('votes').insert({ round_id: ROUND.id, option_id: pick, voter_id: voter });
+    if (error && error.code !== '23505') {
+      $('voteBtn').disabled = false; $('voteBtn').textContent = 'Try again';
+      $('msg').textContent = 'That didn’t go through. Please try again.';
+      return;
+    }
+    store.set(key, pick); results(pick, false);
+  });
+  (async () => {
+    const prev = store.get(key);
+    let open = true;
+    try { const { data } = await sb.from('rounds').select('is_open').eq('id', ROUND.id).maybeSingle(); open = !!(data && data.is_open); } catch(e) {}
+    if (!open) results(prev, true); else if (prev) results(prev, false);
+  })();
 }
-sky(); addEventListener('resize', sky);
 }
 </script>
 </body>
