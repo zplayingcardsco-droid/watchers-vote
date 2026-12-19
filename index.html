@@ -139,7 +139,16 @@ const CONFIG = {
   supabaseUrl: "https://pftdgfkqgdsdeomwyegc.supabase.co",
   supabaseKey: "sb_publishable_2xGRQ9P87CQiDkP8bsbsWQ_cWIBZiAW"
 };
-const ROUND = null;
+const ROUND = {
+  id: "gilding-signal", number: "Gilding vote",
+  question: "Which gilded edge for Signal?",
+  intro: "Tap a picture to see it bigger. The decks are renders, the strips are the real foil. Voting is open for 48 hours.",
+  options: [
+    {id:"a", title:"A \u00b7 Classic gold", note:"Bright mirror gold", img:"gilding-signal-a.jpg"},
+    {id:"b", title:"B \u00b7 Gold with a rainbow shimmer", note:"Shifts to rose and yellow as it moves", img:"gilding-signal-b.jpg"},
+    {id:"c", title:"C \u00b7 Mars copper", note:"Warm copper, like the red planet", img:"gilding-signal-c.jpg"}
+  ]
+};
 /* Example:
 const ROUND = {
   id: "round-1", number: "Round 1",
