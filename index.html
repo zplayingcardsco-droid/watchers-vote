@@ -74,6 +74,15 @@ footer a:hover{text-decoration:underline}
 .zoom{position:fixed;inset:0;background:rgba(8,9,12,.92);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
 .zoom img{max-width:100%;max-height:100%;border-radius:10px}
 @media(max-width:640px){.steps{grid-template-columns:1fr;gap:6px}.steps li{padding:8px 12px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.steps b{margin:0}.steps span{font-size:14px}.hero{max-height:21vh}.lead{font-size:15px}.pic{max-height:30vh}.name{font-size:14px}.note{display:none}.opt{padding:6px}}
+.opts.many{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:1040px}
+.opts.many .opt{flex:0 0 calc((100% - 40px)/5);padding:6px}
+.opts.many .pic{aspect-ratio:6/5;max-height:none;padding:0}
+.opts.many .pic img{width:100%;height:100%;object-fit:cover}
+.opts.many .name{font-size:13px;line-height:1.25;margin:6px 0 2px}
+.opts.many .note{display:none}
+@media(max-width:640px){.opts.many{gap:6px}.opts.many .opt{flex-basis:calc((100% - 12px)/3);padding:4px}.opts.many .name{font-size:12px;margin:4px 0 1px}}
+@media(max-height:820px) and (min-width:641px){.opts.many{max-width:860px}}
+.done .opts.many~.dock{position:static;background:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -139,7 +148,9 @@ const CONFIG = {
   supabaseUrl: "https://pftdgfkqgdsdeomwyegc.supabase.co",
   supabaseKey: "sb_publishable_2xGRQ9P87CQiDkP8bsbsWQ_cWIBZiAW"
 };
-const ROUND = {
+/* The page shows the round that is open in Supabase. If none is open it shows the newest round that exists there, closed, with its results. */
+const ROUNDS = [
+{
   id: "gilding-signal", number: "Gilding vote",
   question: "Which gilded edge for Signal?",
   intro: "Tap a picture to see it bigger. The decks are renders, the strips are the real foil. Voting is open for 48 hours.",
@@ -148,7 +159,24 @@ const ROUND = {
     {id:"b", title:"B \u00b7 Gold with a rainbow shimmer", note:"Shifts to rose and yellow as it moves", img:"gilding-signal-b.jpg"},
     {id:"c", title:"C \u00b7 Mars copper", note:"Warm copper, like the red planet", img:"gilding-signal-c.jpg"}
   ]
-};
+},
+  {
+    id: "gilding-void", number: "Gilding vote \u00b7 round two", opens: "2026-12-21T23:19:00Z",
+    question: "Which gilded edge for Void?",
+    intro: "Tap one to choose, tap it again to see it bigger. The decks are renders. Voting is open for 48 hours.",
+    options: [
+      {id:"1", title:"1 \u00b7 Ice holographic", img:"gilding-void-1.jpg", thumb:"gilding-void-1-thumb.jpg"},
+      {id:"2", title:"2 \u00b7 Electric blue", img:"gilding-void-2.jpg", thumb:"gilding-void-2-thumb.jpg"},
+      {id:"3", title:"3 \u00b7 Red crystal", img:"gilding-void-3.jpg", thumb:"gilding-void-3-thumb.jpg"},
+      {id:"4", title:"4 \u00b7 Orange crystal", img:"gilding-void-4.jpg", thumb:"gilding-void-4-thumb.jpg"},
+      {id:"5", title:"5 \u00b7 Blue shattered glass", img:"gilding-void-5.jpg", thumb:"gilding-void-5-thumb.jpg"},
+      {id:"6", title:"6 \u00b7 Royal blue pixels", img:"gilding-void-6.jpg", thumb:"gilding-void-6-thumb.jpg"},
+      {id:"7", title:"7 \u00b7 Sky blue glitter", img:"gilding-void-7.jpg", thumb:"gilding-void-7-thumb.jpg"},
+      {id:"8", title:"8 \u00b7 Neon lime confetti", img:"gilding-void-8.jpg", thumb:"gilding-void-8-thumb.jpg"},
+      {id:"9", title:"9 \u00b7 Holographic dots", img:"gilding-void-9.jpg", thumb:"gilding-void-9-thumb.jpg"}
+    ]
+  }
+];
 /* Example:
 const ROUND = {
   id: "round-1", number: "Round 1",
@@ -188,6 +216,20 @@ $('ideaForm').addEventListener('submit', async e => {
   $('ideaMsg').className = 'count thanks'; $('ideaMsg').textContent = 'Thank you, we got it.';
 });
 
+async function pickRound(){
+  if (!ROUNDS.length) return null;
+  const byDate = () => { const now = Date.now(); let r = ROUNDS[0]; ROUNDS.forEach(x => { if (x.opens && Date.parse(x.opens) <= now) r = x; }); return r; };
+  try {
+    const { data, error } = await sb.from('rounds').select('id,is_open').in('id', ROUNDS.map(r => r.id));
+    if (error || !data) return byDate();
+    const st = {}; data.forEach(r => st[r.id] = !!r.is_open);
+    let open = null, known = null;
+    ROUNDS.forEach(r => { if (r.id in st) { known = r; if (st[r.id]) open = r; } });
+    return open || known || byDate();
+  } catch(e) { return byDate(); }
+}
+(async () => {
+const ROUND = await pickRound();
 if (!ROUND) { $('idle').hidden = false; }
 else {
   $('vote').hidden = false;
@@ -200,13 +242,13 @@ else {
   $('q').textContent = ROUND.question;
   $('intro').textContent = ROUND.intro || '';
   const n = ROUND.options.length;
-  $('opts').style.gridTemplateColumns = `repeat(${Math.min(n, 4)},minmax(0,1fr))`;
+  if (n > 4) $('opts').classList.add('many'); else $('opts').style.gridTemplateColumns = `repeat(${n},minmax(0,1fr))`;
 
   ROUND.options.forEach(o => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'opt'; b.dataset.id = o.id; b.setAttribute('aria-pressed', 'false');
     const pic = document.createElement('div'); pic.className = 'pic';
-    const img = document.createElement('img'); img.src = o.img; img.alt = o.title; pic.append(img);
+    const img = document.createElement('img'); img.src = o.thumb || o.img; img.alt = o.title; pic.append(img);
     const nm = document.createElement('p'); nm.className = 'name'; nm.textContent = o.title;
     const nt = document.createElement('p'); nt.className = 'note'; nt.textContent = o.note || '';
     const res = document.createElement('div'); res.className = 'res';
@@ -269,6 +311,7 @@ else {
     if (!open) results(prev, true); else if (prev) results(prev, false);
   })();
 }
+})();
 }
 </script>
 </body>
